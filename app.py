@@ -1,22 +1,22 @@
 
+from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
-from pathlib import Path
 
-# ============================================================
-# 1. PAGE CONFIGURATION
-# ============================================================
+# =========================================================
+# PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
-    page_title="Chapter 23 | Happy Birthday",
+    page_title="Chapter 23 | Birthday Celebration",
     page_icon="🎂",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# ============================================================
-# 2. ASSET PATHS
-# ============================================================
+# =========================================================
+# FILE PATHS
+# =========================================================
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
@@ -26,470 +26,305 @@ PHOTOS = [
     ASSETS / "photo2.jpeg",
     ASSETS / "photo3.jpeg",
     ASSETS / "photo4.jpeg",
-    ASSETS / "photo5.jpeg",
+    ASSETS / "photo5.jpeg"
 ]
 
 MUSIC = ASSETS / "birthday_music.mp3"
 
-# ============================================================
-# 3. SESSION STATE
-# ============================================================
+# =========================================================
+# SESSION STATE
+# =========================================================
 
 if "page" not in st.session_state:
-    st.session_state.page = "welcome"
+    st.session_state.page = "Welcome"
 
-if "celebrated" not in st.session_state:
-    st.session_state.celebrated = False
 
-# ============================================================
-# 4. RESPONSIVE CSS
-# ============================================================
+def go_to(page):
+    st.session_state.page = page
+
+
+# =========================================================
+# CUSTOM CSS
+# =========================================================
 
 st.markdown("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
 
-html {
-    scroll-behavior: smooth;
-}
-
-.stApp {
+html, body, [data-testid="stAppViewContainer"] {
     background:
-        radial-gradient(ellipse at 10% 10%, rgba(100,48,170,.24), transparent 38%),
-        radial-gradient(ellipse at 90% 15%, rgba(32,90,190,.20), transparent 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(190,135,40,.10), transparent 40%),
-        #080914;
-    color: white;
-    font-family: 'Inter', sans-serif;
+        radial-gradient(circle at 15% 15%, #24114d 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, #102d55 0%, transparent 35%),
+        linear-gradient(135deg, #050713, #0b1024 55%, #09091a);
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
 }
 
-header[data-testid="stHeader"] {
+[data-testid="stHeader"] {
     background: transparent;
 }
 
-#MainMenu, footer, [data-testid="stDecoration"] {
-    visibility: hidden;
+[data-testid="stMain"] {
+    background: transparent;
 }
 
 .block-container {
-    max-width: 1150px;
-    padding: 2rem 3rem 3rem;
+    max-width: 1100px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 
-/* Typography */
+/* Navigation */
+
+.nav-title {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    letter-spacing: 5px;
+    color: #d9c7ff;
+    margin-bottom: 12px;
+}
+
+div.stButton > button {
+    width: 100%;
+    border-radius: 30px;
+    border: 1px solid rgba(194, 160, 255, 0.35);
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    transition: all 0.3s ease;
+}
+
+div.stButton > button:hover {
+    border-color: #c49aff;
+    background: rgba(153, 100, 255, 0.22);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* Welcome section */
+
+.hero {
+    text-align: center;
+    padding: 55px 20px 35px;
+    border: 1px solid rgba(205, 173, 255, 0.22);
+    border-radius: 28px;
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.075),
+        rgba(255,255,255,0.018)
+    );
+    box-shadow: 0 20px 80px rgba(0,0,0,0.35);
+    backdrop-filter: blur(16px);
+    animation: fadeIn 1.2s ease;
+}
 
 .eyebrow {
-    color: #e2c47e;
+    color: #d8bfff;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 5px;
-    text-align: center;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
-
-.main-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(48px, 8vw, 105px);
-    font-weight: 700;
-    line-height: 1.1;
-    text-align: center;
-    letter-spacing: 2px;
-    background: linear-gradient(110deg, #fff 5%, #d9c2ff 35%, #8c9cff 65%, #f5d58b 95%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 15px 0;
+    margin-bottom: 25px;
 }
 
 .subtitle {
-    color: #c7c5dd;
-    font-size: 15px;
+    color: #c9b8f4;
+    font-size: 14px;
     letter-spacing: 4px;
-    text-align: center;
-    line-height: 1.9;
+    margin: 15px 0;
+    font-weight: 500;
 }
 
-.section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(32px, 5vw, 55px);
-    color: #f4eaff;
-    text-align: center;
-    line-height: 1.3;
-    margin-bottom: 15px;
-}
-
-.section-description {
-    color: #aaaac3;
-    text-align: center;
-    font-size: 15px;
-    line-height: 1.9;
-    margin: 0 auto 35px;
-    max-width: 700px;
-}
-
-/* Welcome */
-
-.welcome-card {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    padding: 65px 25px 50px;
-    border: 1px solid rgba(255,255,255,.13);
-    border-radius: 30px;
-    background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.015));
-    box-shadow: 0 20px 80px rgba(0,0,0,.30);
-    backdrop-filter: blur(15px);
-    animation: fadeUp 1.1s ease;
-}
-
-.welcome-card::before {
-    content: "";
-    position: absolute;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 350px;
-    height: 250px;
-    background: rgba(139,92,246,.12);
-    filter: blur(90px);
-    border-radius: 50%;
-    pointer-events: none;
+.main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(48px, 9vw, 90px);
+    font-weight: 700;
+    letter-spacing: 5px;
+    margin: 12px 0;
+    line-height: 1.2;
+    background: linear-gradient(
+        90deg,
+        #ffffff,
+        #d5b4ff,
+        #7cc8ff,
+        #ffffff
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .birthday-date {
-    color: #e8ca81;
-    font-size: 13px;
-    font-weight: 600;
+    display: inline-block;
+    color: #f4d58d;
     letter-spacing: 5px;
-    margin-top: 25px;
-    text-align: center;
+    font-size: 15px;
+    margin: 25px 0;
+    padding: 12px 24px;
+    border-top: 1px solid rgba(244,213,141,0.4);
+    border-bottom: 1px solid rgba(244,213,141,0.4);
 }
 
 .welcome-description {
-    max-width: 650px;
-    margin: 25px auto;
-    color: #c6c5d9;
-    font-size: 16px;
+    max-width: 680px;
+    margin: 15px auto;
+    color: #d1d2e5;
+    font-size: 17px;
+    line-height: 1.9;
+}
+
+.welcome-symbols {
+    font-size: 27px;
+    margin-top: 25px;
+    letter-spacing: 10px;
+}
+
+/* General sections */
+
+.section-heading {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: clamp(30px, 5vw, 45px);
+    color: #e5d5ff;
+    margin: 25px 0 12px;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: #aeb5d2;
+    font-size: 15px;
+    margin-bottom: 35px;
+}
+
+.glass-card {
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.09),
+        rgba(255,255,255,0.025)
+    );
+    border: 1px solid rgba(200,180,255,0.2);
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+.message-text {
+    color: #e1e2f0;
+    font-size: 17px;
     line-height: 2;
     text-align: center;
 }
 
-.welcome-symbols {
-    font-size: 30px;
-    margin-top: 25px;
-}
-
-/* Cards */
-
-.glass-card {
-    background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
-    border: 1px solid rgba(255,255,255,.13);
-    border-radius: 22px;
-    padding: 30px;
-    box-shadow: 0 15px 50px rgba(0,0,0,.25);
-    backdrop-filter: blur(15px);
-}
-
-.message-card {
-    background: linear-gradient(145deg, rgba(116,77,170,.19), rgba(35,69,135,.13));
-    border: 1px solid rgba(202,176,255,.22);
-    border-radius: 26px;
-    padding: clamp(25px, 5vw, 55px);
-    box-shadow: 0 20px 60px rgba(0,0,0,.25);
-}
-
-.message-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(21px, 3vw, 29px);
-    line-height: 1.8;
-    color: #e8e4f4;
-    text-align: center;
-}
-
-.message-signature {
-    color: #e5c779;
-    text-align: center;
+.gold-text {
+    color: #f3d58f;
     font-family: 'Playfair Display', serif;
-    font-size: clamp(20px, 3vw, 26px);
-    margin-top: 30px;
+    font-style: italic;
+    text-align: center;
+    font-size: 25px;
 }
 
 /* Gallery */
 
 .gallery-caption {
     text-align: center;
-    color: #d8c9f5;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 21px;
-    margin: 10px 0 25px;
+    color: #d8c7ff;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    padding: 12px 0 20px;
 }
 
-[data-testid="stImage"] img {
-    border-radius: 18px;
-    border: 1px solid rgba(255,255,255,.15);
-    box-shadow: 0 12px 35px rgba(0,0,0,.30);
-}
-
-/* Cake */
-
-.cake-area {
-    text-align: center;
-    padding: 25px 10px;
-}
+/* Celebration */
 
 .cake {
-    font-size: clamp(90px, 16vw, 155px);
-    display: inline-block;
-    filter: drop-shadow(0 0 25px rgba(255,183,74,.45));
-    animation: cakeFloat 3s ease-in-out infinite;
+    font-size: 110px;
+    text-align: center;
+    margin: 25px 0;
+    animation: floatCake 3s ease-in-out infinite;
 }
 
-.cake-number {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(75px, 13vw, 125px);
-    font-weight: 700;
-    background: linear-gradient(120deg, #f8d77b, #fff, #b89aff);
+.number-23 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(90px, 17vw, 150px);
+    font-weight: 800;
+    text-align: center;
+    background: linear-gradient(90deg, #f5d58d, #e8a8ff, #8dcaff);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-align: center;
-    line-height: 1.1;
+    background-clip: text;
+    text-shadow: 0 0 40px rgba(191,145,255,0.2);
 }
 
-.cake-caption {
-    color: #d0c6e9;
-    font-size: 13px;
+.celebration-text {
+    text-align: center;
+    color: #e7d8ff;
+    font-family: 'Cinzel', serif;
+    font-size: 25px;
     letter-spacing: 3px;
-    text-align: center;
-}
-
-/* Final page */
-
-.final-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(42px, 8vw, 90px);
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    background: linear-gradient(120deg, #fff, #e4b9ff, #f5d68d);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: fadeUp 1.5s ease;
-}
-
-.final-message {
-    text-align: center;
-    max-width: 720px;
-    margin: 25px auto;
-    color: #c7c6d9;
-    font-size: 17px;
-    line-height: 2;
-}
-
-.final-subtitle {
-    text-align: center;
-    color: #e9ca82;
-    font-family: 'Playfair Display', serif;
-    letter-spacing: 3px;
-    font-size: clamp(20px, 4vw, 30px);
-}
-
-/* Buttons */
-
-.stButton > button {
-    width: 100%;
-    min-height: 50px;
-    border-radius: 50px;
-    border: 1px solid rgba(229,199,121,.65);
-    background: linear-gradient(110deg, #6843a5, #3158a4);
-    color: white;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 1px;
-    transition: all .3s ease;
-    box-shadow: 0 8px 25px rgba(73,57,155,.25);
-}
-
-.stButton > button:hover {
-    transform: translateY(-3px);
-    border-color: #f4d98e;
-    background: linear-gradient(110deg, #8055c2, #416fc4);
-    box-shadow: 0 10px 35px rgba(126,87,194,.4);
-    color: white;
-}
-
-/* Music */
-
-audio {
-    width: 100%;
-    border-radius: 15px;
 }
 
 /* Footer */
 
 .footer {
     text-align: center;
-    color: #777991;
-    font-size: 11px;
-    letter-spacing: 2px;
-    line-height: 2;
-    padding: 35px 0 10px;
+    padding: 35px 10px 10px;
+    color: #8d91ac;
+    font-size: 12px;
+    letter-spacing: 3px;
 }
 
-/* Animations */
-
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(25px); }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes cakeFloat {
+@keyframes floatCake {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-12px); }
 }
 
-@keyframes glow {
-    0%, 100% { text-shadow: 0 0 10px rgba(210,170,255,.3); }
-    50% { text-shadow: 0 0 30px rgba(210,170,255,.8); }
-}
+/* Mobile responsiveness */
 
-.glow-text {
-    animation: glow 2.5s ease-in-out infinite;
-}
-
-/* Tablet */
-
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
     .block-container {
-        padding: 1.2rem 1rem 3rem;
+        padding: 1rem 1rem 2rem;
     }
 
-    .welcome-card {
-        padding: 40px 18px 35px;
-        border-radius: 22px;
-    }
-
-    .main-title {
-        font-size: clamp(42px, 11vw, 70px);
-        letter-spacing: 0;
-    }
-
-    .subtitle {
-        font-size: 12px;
-        letter-spacing: 2px;
+    .hero {
+        padding: 40px 15px;
     }
 
     .eyebrow {
+        letter-spacing: 2px;
         font-size: 10px;
-        letter-spacing: 3px;
+    }
+
+    .subtitle {
+        font-size: 11px;
+        letter-spacing: 2px;
     }
 
     .birthday-date {
-        font-size: 11px;
+        font-size: 12px;
         letter-spacing: 3px;
     }
 
     .welcome-description {
         font-size: 14px;
-        line-height: 1.8;
-    }
-
-    .section-title {
-        font-size: 34px;
-    }
-
-    .section-description {
-        font-size: 13px;
-    }
-
-    .message-card {
-        padding: 25px 18px;
-        border-radius: 20px;
-    }
-
-    .message-text {
-        font-size: 22px;
-        line-height: 1.7;
     }
 
     .glass-card {
         padding: 20px;
     }
 
-    .final-message {
-        font-size: 15px;
-        padding: 0 5px;
-    }
-
-    .stButton > button {
-        min-height: 48px;
-        font-size: 12px;
-    }
-
-    .footer {
-        font-size: 10px;
-        letter-spacing: 1px;
-    }
-}
-
-/* Small phones */
-
-@media screen and (max-width: 480px) {
-    .block-container {
-        padding-left: .75rem;
-        padding-right: .75rem;
-    }
-
-    .welcome-card {
-        padding: 35px 14px;
-    }
-
-    .main-title {
-        font-size: 43px;
-    }
-
-    .subtitle {
-        font-size: 10px;
-        letter-spacing: 1.5px;
-    }
-
-    .eyebrow {
-        font-size: 9px;
-        letter-spacing: 2px;
-    }
-
-    .section-title {
-        font-size: 29px;
-    }
-
     .message-text {
-        font-size: 20px;
+        font-size: 15px;
     }
 
     .cake {
-        font-size: 95px;
-    }
-
-    .cake-number {
         font-size: 85px;
-    }
-
-    .final-title {
-        font-size: 42px;
-    }
-
-    .stButton > button {
-        font-size: 11px;
-        letter-spacing: .5px;
-    }
-}
-
-/* Accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
     }
 }
 
@@ -497,133 +332,42 @@ audio {
 """, unsafe_allow_html=True)
 
 
-# ============================================================
-# 5. FLOATING PARTICLES
-# ============================================================
+# =========================================================
+# NAVIGATION
+# =========================================================
 
-components.html("""
-<div id="birthday-particles"></div>
+st.markdown(
+    '<div class="nav-title">✦ CHAPTER 23 ✦</div>',
+    unsafe_allow_html=True
+)
 
-<style>
-html, body {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    overflow: hidden;
-}
+nav_pages = [
+    ("🏠 Welcome", "Welcome"),
+    ("💜 Message", "Message"),
+    ("📸 Memories", "Gallery"),
+    ("🎂 Celebrate", "Celebrate"),
+    ("✨ Surprise", "Surprise")
+]
 
-#birthday-particles {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    overflow: hidden;
-}
+nav_columns = st.columns(5)
 
-.birthday-particle {
-    position: absolute;
-    bottom: -20px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: #d6b5ff;
-    opacity: 0;
-    animation: birthdayFloat linear infinite;
-}
+for col, (label, page_name) in zip(nav_columns, nav_pages):
+    with col:
+        if st.button(label, key=f"nav_{page_name}"):
+            go_to(page_name)
+            st.rerun()
 
-@keyframes birthdayFloat {
-    0% { transform: translateY(0); opacity: 0; }
-    15% { opacity: .7; }
-    85% { opacity: .5; }
-    100% { transform: translateY(-100vh) translateX(60px); opacity: 0; }
-}
-</style>
-
-<script>
-const particleContainer =
-    document.getElementById("birthday-particles");
-
-for (let i = 0; i < 30; i++) {
-    const particle = document.createElement("div");
-    particle.className = "birthday-particle";
-    particle.style.left = Math.random() * 100 + "%";
-    particle.style.animationDuration =
-        (8 + Math.random() * 12) + "s";
-    particle.style.animationDelay =
-        Math.random() * 8 + "s";
-    particleContainer.appendChild(particle);
-}
-</script>
-""", height=1)
+st.markdown("---")
 
 
-# ============================================================
-# 6. COMMON FUNCTIONS
-# ============================================================
+# =========================================================
+# PAGE 1 - WELCOME
+# =========================================================
 
-def go_to(page):
-    st.session_state.page = page
-    st.rerun()
-
-
-def render_footer():
-    st.markdown("""
-    <div class="footer">
-        MADE WITH ❤️ FOR A VERY SPECIAL BROTHER
-        <br>
-        CHAPTER 23 · 17 DECEMBER 2026
-    </div>
-    """, unsafe_allow_html=True)
-
-
-def render_gallery_photo(index):
-    captions = [
-        "A memory worth keeping ✨",
-        "Moments that make life beautiful 💜",
-        "A smile that says everything 😊",
-        "Another unforgettable memory 🌟",
-        "The journey continues 🚀"
-    ]
-
-    photo = PHOTOS[index]
-
-    if photo.is_file():
-        st.image(str(photo), use_container_width=True)
-        st.markdown(
-            f'<div class="gallery-caption">{captions[index]}</div>',
-            unsafe_allow_html=True
-        )
-    else:
-        st.error(f"Image missing: assets/{photo.name}")
-
-
-def render_navigation(back_page, next_page, next_label):
-    left, center, right = st.columns([1, 2, 1], gap="small")
-
-    with left:
-        if st.button("← BACK", key=f"back_{st.session_state.page}"):
-            go_to(back_page)
-
-    with center:
-        if st.button(next_label, key=f"next_{st.session_state.page}"):
-            go_to(next_page)
-
-    with right:
-        if st.button("SKIP →", key=f"skip_{st.session_state.page}"):
-            go_to(next_page)
-
-
-# ============================================================
-# 7. WELCOME PAGE
-# ============================================================
-
-def welcome_page():
-
-    st.markdown("<br>", unsafe_allow_html=True)
+if st.session_state.page == "Welcome":
 
     st.markdown("""
-    <div class="welcome-card">
+    <div class="hero">
 
         <div class="eyebrow">
             A SPECIAL DAY · A SPECIAL PERSON
@@ -645,7 +389,7 @@ def welcome_page():
         </h1>
 
         <div class="subtitle">
-            23 YEARS OF MEMORIES, DREAMS & ADVENTURES.
+            23 YEARS OF MEMORIES, DREAMS &amp; ADVENTURES.
         </div>
 
         <div class="birthday-date">
@@ -665,51 +409,42 @@ def welcome_page():
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.write("")
 
-    left, center, right = st.columns([1, 2, 1])
+    _, center, _ = st.columns([1, 2, 1])
 
     with center:
-        if st.button("UNLOCK YOUR SURPRISE ✨", key="welcome_next"):
-            go_to("message")
+        if st.button("✨ UNLOCK YOUR SURPRISE", key="welcome_next"):
+            go_to("Message")
+            st.rerun()
 
-    render_footer()
 
+# =========================================================
+# PAGE 2 - SPECIAL BROTHER MESSAGE
+# =========================================================
 
-# ============================================================
-# 8. MESSAGE PAGE
-# ============================================================
-
-def message_page():
-
-    st.markdown("<br>", unsafe_allow_html=True)
+elif st.session_state.page == "Message":
 
     st.markdown("""
-    <div class="eyebrow">A MESSAGE FROM THE HEART</div>
+    <div class="section-heading">
+        A MESSAGE FROM THE HEART
+    </div>
 
-    <h1 class="section-title">
-        To My Wonderful Brother 💜
-    </h1>
+    <div class="section-subtitle">
+        Some relationships make life more beautiful.
+    </div>
 
-    <p class="section-description">
-        Some relationships are gifts that make life special.
-    </p>
-    """, unsafe_allow_html=True)
+    <div class="glass-card">
 
-    st.markdown("""
-    <div class="message-card">
-
-        <div style="text-align:center; font-size:42px;">
-            💌
+        <div class="gold-text">
+            To My Wonderful Brother 💜
         </div>
 
-        <div class="message-text">
+        <br>
 
+        <div class="message-text">
             Life gives us many relationships, but having a
             brother like you is something truly special.
-
-            <br><br>
-
             Through every laugh, every memory and every moment,
             you have always been an important part of my journey.
 
@@ -725,275 +460,257 @@ def message_page():
             Never stop smiling, never stop dreaming and
             always keep shining.
 
-        </div>
+            <br><br>
 
-        <div class="message-signature">
-            Happy 23rd Birthday, Brother! ❤️
+            <span style="color:#f3d58f; font-size:22px;">
+                Happy 23rd Birthday, Brother! ❤️
+            </span>
         </div>
 
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    render_navigation(
-        "welcome",
-        "gallery",
-        "EXPLORE OUR MEMORIES 📸"
-    )
-
-    render_footer()
-
-
-# ============================================================
-# 9. GALLERY PAGE
-# ============================================================
-
-def gallery_page():
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
     st.markdown("""
-    <div class="eyebrow">THE BEAUTIFUL JOURNEY</div>
-
-    <h1 class="section-title">
-        Memories That Last Forever 📸
-    </h1>
-
-    <p class="section-description">
-        Every picture has a story.
-        Every memory has a special place.
-    </p>
-    """, unsafe_allow_html=True)
-
-    col1, col2 = st.columns(2, gap="large")
-
-    with col1:
-        render_gallery_photo(0)
-        render_gallery_photo(2)
-        render_gallery_photo(4)
-
-    with col2:
-        render_gallery_photo(1)
-        render_gallery_photo(3)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    render_navigation(
-        "message",
-        "celebration",
-        "LET'S CELEBRATE 🎂"
-    )
-
-    render_footer()
-
-
-# ============================================================
-# 10. CELEBRATION PAGE
-# ============================================================
-
-def celebration_page():
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="eyebrow">
-        THE MOMENT WE'VE BEEN WAITING FOR
-    </div>
-
-    <h1 class="section-title glow-text">
-        Make a Wish! 🎉
-    </h1>
-
-    <p class="section-description">
-        One cake. Twenty-three candles.
-        Countless beautiful dreams.
-    </p>
-
-    <div class="cake-area">
-        <div class="cake">🎂</div>
-        <div class="cake-number">23</div>
-        <div class="cake-caption">
-            YEARS OF LIFE · LOVE · MEMORIES
-        </div>
-    </div>
-
-    <div style="text-align:center; font-size:35px;">
-        🎈 🎊 🥳 🎊 🎈
+    <div class="gold-text">
+        No matter where life takes us, I'll always be there for you.
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    left, center, right = st.columns([1, 2, 1])
-
-    with center:
-        if st.button("🎉 LET'S CELEBRATE!", key="celebrate_button"):
-            st.session_state.celebrated = True
-            st.balloons()
-            st.snow()
-
-    if st.session_state.celebrated:
-        st.markdown("""
-        <div class="glass-card">
-            <h2 style="
-                text-align:center;
-                color:#f4d88c;
-                font-family:'Playfair Display',serif;
-            ">
-                🎉 HAPPY BIRTHDAY! 🎉
-            </h2>
-
-            <p style="
-                text-align:center;
-                color:#e5dff3;
-                font-size:17px;
-                line-height:1.8;
-            ">
-                Make a wish, chase your dreams and enjoy
-                every moment. This is YOUR year!
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    render_navigation(
-        "gallery",
-        "final",
-        "OPEN YOUR FINAL SURPRISE ❤️"
-    )
-
-    render_footer()
+    if st.button("📸 EXPLORE OUR MEMORIES"):
+        go_to("Gallery")
+        st.rerun()
 
 
-# ============================================================
-# 11. FINAL SURPRISE PAGE
-# ============================================================
+# =========================================================
+# PAGE 3 - PHOTO GALLERY
+# =========================================================
 
-def final_page():
-
-    st.markdown("<br><br>", unsafe_allow_html=True)
+elif st.session_state.page == "Gallery":
 
     st.markdown("""
-    <div class="eyebrow">A NEW CHAPTER BEGINS</div>
+    <div class="section-heading">
+        OUR BEAUTIFUL MEMORIES
+    </div>
 
-    <h1 class="final-title">
-        HAPPY BIRTHDAY,<br>
-        BROTHER! ❤️
-    </h1>
+    <div class="section-subtitle">
+        Every picture tells a story. Every memory is priceless.
+    </div>
+    """, unsafe_allow_html=True)
 
-    <div class="cake-area">
-        <div style="font-size:75px;">
-            🎂 🎉 🥳
+    captions = [
+        "A memory worth keeping forever 💜",
+        "Moments that make life beautiful ✨",
+        "The smiles we will always remember 💙",
+        "Together through every chapter ❤️",
+        "More memories, more adventures ahead 🌟"
+    ]
+
+    for i in range(0, 5, 2):
+
+        cols = st.columns(2)
+
+        for j, col in enumerate(cols):
+
+            index = i + j
+
+            if index >= 5:
+                break
+
+            with col:
+
+                if PHOTOS[index].exists():
+
+                    st.image(
+                        str(PHOTOS[index]),
+                        use_container_width=True
+                    )
+
+                    st.markdown(
+                        f'<div class="gallery-caption">{captions[index]}</div>',
+                        unsafe_allow_html=True
+                    )
+
+                else:
+
+                    st.warning(
+                        f"Photo {index + 1} is missing. "
+                        f"Upload {PHOTOS[index].name} into the assets folder."
+                    )
+
+    st.markdown("""
+    <div class="gold-text">
+        The best memories are still waiting to be created.
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.button("🎂 IT'S TIME TO CELEBRATE"):
+        go_to("Celebrate")
+        st.rerun()
+
+
+# =========================================================
+# PAGE 4 - BIRTHDAY CELEBRATION
+# =========================================================
+
+elif st.session_state.page == "Celebrate":
+
+    st.markdown("""
+    <div class="section-heading">
+        THE BIG CELEBRATION
+    </div>
+
+    <div class="section-subtitle">
+        Today is all about YOU!
+    </div>
+
+    <div class="number-23">
+        23
+    </div>
+
+    <div class="celebration-text">
+        YEARS OF AWESOME
+    </div>
+
+    <div class="cake">
+        🎂
+    </div>
+
+    <div class="gold-text">
+        Make a wish. Dream big. Keep shining.
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    if st.button("🎉 LET'S CELEBRATE"):
+
+        st.balloons()
+        st.snow()
+
+        st.success(
+            "HAPPY 23RD BIRTHDAY! Wishing you an amazing year ahead! ❤️"
+        )
+
+    st.write("")
+
+    if st.button("✨ OPEN YOUR FINAL SURPRISE"):
+        go_to("Surprise")
+        st.rerun()
+
+
+# =========================================================
+# PAGE 5 - FINAL SURPRISE
+# =========================================================
+
+elif st.session_state.page == "Surprise":
+
+    st.markdown("""
+    <div class="hero">
+
+        <div style="font-size:65px;">
+            🎉 🎂 🎁
         </div>
+
+        <div class="section-heading">
+            HAPPY BIRTHDAY, BROTHER!
+        </div>
+
+        <div class="number-23">
+            23
+        </div>
+
+        <div class="celebration-text">
+            CHEERS TO 23 YEARS!
+        </div>
+
+        <br>
+
+        <div class="message-text">
+            23 is not just another number. It's another chapter,
+            another opportunity and another beautiful beginning.
+
+            <br><br>
+
+            May this year bring you closer to every dream you
+            have ever imagined. Keep growing, keep achieving
+            and keep making memories.
+
+            <br><br>
+
+            No matter how old we get, you'll always be my
+            brother, my friend and someone I'll always stand beside.
+
+            <br><br>
+
+            <span style="color:#f3d58f; font-size:22px;">
+                HAPPY 23RD BIRTHDAY! ❤️
+            </span>
+        </div>
+
+        <br>
+
+        <div class="gold-text">
+            THE BEST IS YET TO COME.
+        </div>
+
+        <div style="font-size:30px; margin-top:25px;">
+            💜 💙 ✨ ❤️
+        </div>
+
     </div>
+    """, unsafe_allow_html=True)
 
-    <div class="final-message">
+    st.write("")
 
-        23 is not just another number. It's another chapter,
-        another opportunity and another beautiful beginning.
+    if st.button("🎊 CELEBRATE AGAIN"):
+        st.balloons()
+        st.snow()
 
-        <br><br>
 
-        May this year bring you closer to every dream you
-        have ever imagined. Keep growing, keep achieving
-        and keep making memories.
+# =========================================================
+# BACKGROUND MUSIC
+# =========================================================
 
-        <br><br>
+st.markdown("---")
 
-        No matter how old we get, you'll always be my
-        brother, my friend and someone I'll always stand beside.
+if MUSIC.exists():
 
-    </div>
-
-    <h2 class="final-subtitle">
-        CHEERS TO 23 YEARS! 🥂
-    </h2>
-
-    <p style="
+    st.markdown("""
+    <div style="
         text-align:center;
-        color:#b8a9d8;
-        letter-spacing:4px;
+        color:#d8c7ff;
+        font-family:'Cinzel',serif;
+        letter-spacing:3px;
         font-size:13px;
+        margin-bottom:12px;
     ">
-        THE BEST IS YET TO COME.
-    </p>
-
-    <div style="text-align:center; font-size:35px; margin-top:30px;">
-        💜 💙 ✨ ❤️ ✨ 💙 💜
+        🎵 A LITTLE MUSIC FOR A BIG CELEBRATION 🎵
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    left, center, right = st.columns([1, 2, 1])
-
-    with center:
-        if st.button("↻ RELIVE THE SURPRISE", key="restart_button"):
-            st.session_state.celebrated = False
-            go_to("welcome")
-
-    render_footer()
-
-
-# ============================================================
-# 12. MAIN PAGE ROUTER
-# ============================================================
-
-if st.session_state.page == "welcome":
-    welcome_page()
-
-elif st.session_state.page == "message":
-    message_page()
-
-elif st.session_state.page == "gallery":
-    gallery_page()
-
-elif st.session_state.page == "celebration":
-    celebration_page()
-
-elif st.session_state.page == "final":
-    final_page()
-
-else:
-    st.session_state.page = "welcome"
-    st.rerun()
-
-
-# ============================================================
-# 13. ONE GLOBAL MUSIC PLAYER
-# ============================================================
-
-st.markdown("""
-<div class="glass-card">
-    <h3 style="
-        text-align:center;
-        color:#ead8ff;
-        font-family:'Playfair Display',serif;
-    ">
-        🎵 YOUR BIRTHDAY SOUNDTRACK
-    </h3>
-
-    <p style="
-        text-align:center;
-        color:#aaaac3;
-        font-size:13px;
-    ">
-        Music for a beautiful new chapter.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-if MUSIC.is_file():
     st.audio(
         str(MUSIC),
         format="audio/mpeg",
         autoplay=True,
-        loop=True,
-        alt="Birthday background music"
+        loop=True
     )
+
 else:
+
     st.warning(
-        "Music file not found. Check assets/birthday_music.mp3."
+        "Birthday music file not found. "
+        "Upload birthday_music.mp3 into the assets folder."
     )
+
+
+# =========================================================
+# FOOTER
+# =========================================================
+
+st.markdown("""
+<div class="footer">
+    MADE WITH ❤️ FOR A VERY SPECIAL BROTHER
+    <br><br>
+    CHAPTER 23 · 17 DECEMBER 2026
+</div>
+""", unsafe_allow_html=True)
